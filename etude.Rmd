@@ -1,0 +1,48 @@
+---
+title: "Prime pure automobile et risque de sinistres extrêmes"
+author: "Axel Loukou"
+output: html_document
+---
+
+## Reconstituer les indicateurs
+
+Les calculs ci-dessous utilisent les agrégats issus de model.R. Pour les reconstruire depuis les données publiques, exécuter le bloc suivant après avoir activé son évaluation.
+
+```{r reconstruction, eval=FALSE}
+source("model.R")
+```
+
+```{r}
+r <- jsonlite::fromJSON("results.json")
+g <- read.csv("grid.csv",fileEncoding="UTF-8")
+stopifnot(nrow(g)==240,sum(g$policies)==r$train,r$mismatch==0,r$orphan==0)
+c(frequence=r$paid/r$raw[4], cout=r$cost/r$paid, prime=r$cost/r$raw[4])
+```
+
+## Comparer les modèles de fréquence
+
+La déviance est calculée sur les mêmes contrats réservés au test. Le modèle de Poisson présente le meilleur équilibre global entre volume prévu et observé.
+
+```{r}
+freq <- rbind(Unique=r$base,Poisson=r$poisson,NB=r$nb)
+colnames(freq) <- c("Deviance","Nombre","Ratio","MAE")
+round(freq,6)
+```
+
+## Coût et prime
+
+```{r}
+rbind(Gamma=r$gamma,Constant=r$constant)
+a <- rbind(Integrale=r$test[6:7],Plafonnee=r$tail[4:5])
+colnames(a) <- c("Observe","Prevu")
+barplot(t(a),beside=TRUE,col=c("#2541B2","#3DDC97"),legend.text=colnames(a),ylab="Euros par an",ylim=c(0,280))
+a[,2]/a[,1]-1
+```
+
+Le plafond est estimé sur l’apprentissage. Le scénario plafonné ne doit pas servir de tarif pour une garantie intégrale.
+
+## Simulation
+
+```{r}
+subset(g,age=="35–49" & car=="6–10" & power=="6–8")
+```
