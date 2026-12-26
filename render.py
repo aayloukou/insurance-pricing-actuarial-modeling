@@ -68,3 +68,7 @@ s=f"""<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport"
 <footer><p>Axel Loukou • <a href="https://github.com/aayloukou/insurance-pricing-actuarial-modeling">Modèles, résultats et application R</a></p>Source • <a href="https://github.com/dutangc/CASdatasets/blob/master/man-md/freMTPL2sev.md">CASdatasets, freMTPL2freq et freMTPL2sev</a>. Montants interprétés en euros historiques. Calculs sous {r['version']}.</footer><script>{js}</script></html>"""
 Path('docs').mkdir(exist_ok=True)
 Path('docs/index.html').write_text(s,encoding='utf8')
+
+
+from comparison import publish
+publish()

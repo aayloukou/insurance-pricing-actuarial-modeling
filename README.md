@@ -1,5 +1,13 @@
 # Insurance Pricing & Actuarial Modeling
 
+[Comparateur interactif](https://aayloukou.github.io/insurance-pricing-actuarial-modeling/#comparison) · [English summary](https://aayloukou.github.io/insurance-pricing-actuarial-modeling/en.html) · [Calculs exécutés](verification.md)
+
+### Prime pure et charge réalisée
+
+Montants par année-contrat sur le test. La charge observée intègre les sinistres extrêmes. Une tranche avec peu d’exposition est sensible à un seul dossier. Séparer l’analyse des sinistres courants de celle des grands sinistres avant de modifier un tarif.
+
+Lancer `python3 render.py` depuis la racine pour régénérer les deux pages à partir des résultats enregistrés. Le module `comparison.py` contrôle les agrégats et calcule les écarts avant publication. Le bouton Imprimer / PDF utilise le navigateur.
+
 [Rapport et simulateur en ligne](https://aayloukou.github.io/insurance-pricing-actuarial-modeling/) · [Étude R Markdown](etude.Rmd) · [Application Shiny](app.R)
 
 **France • Responsabilité civile automobile • 677 991 polices et 26 444 sinistres**
@@ -35,3 +43,4 @@ Le test Shiny contrôle le montant annuel, la proratisation, le changement de bo
 - Prime pure annuelle égale à la fréquence attendue multipliée par le coût moyen conditionnel. Les cellules rares sont signalées. Aucun chargement commercial ni actualisation.
 
 [Documentation CASdatasets • freMTPL2](https://github.com/dutangc/CASdatasets/blob/master/man-md/freMTPL2sev.md) · Axel Loukou
+
