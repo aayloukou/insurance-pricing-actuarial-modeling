@@ -65,3 +65,12 @@ write.csv(grid,'grid.csv',row.names=FALSE,fileEncoding='UTF-8')
 r <- list(raw=raw,md5=as.list(tools::md5sum(files)),orphan=orphan,mismatch=sum(d$n!=d$ClaimNb),paid=sum(d$n),cost=sum(d$cost),median=median(s$ClaimAmount),p99=unname(quantile(s$ClaimAmount,.99)),top=sum(head(sort(s$ClaimAmount,decreasing=TRUE),ceiling(nrow(s)*.01)))/sum(s$ClaimAmount),train=nrow(x),test=summ(t),by_age=lapply(split(t,t$age),summ),by_bm=lapply(split(t,t$bm),summ),base=freq(NULL),poisson=freq(p),nb=freq(nb),theta=nb$theta,disp=sum(residuals(p,type='pearson')^2)/df.residual(p),gamma=sev(predict(g,v,type='response')),constant=sev(rep(mean(s$ClaimAmount[s$train]),nrow(v))),actual=mean(v$ClaimAmount),version=R.version.string)
 print(r$test)
 jsonlite::write_json(r,'results.json',auto_unbox=TRUE,pretty=TRUE,digits=12)
+# Diagnostic only: a common cap estimated exclusively on training claims.
+cap <- unname(quantile(s$ClaimAmount[s$train],.99))
+fitcap <- glm(pmin(ClaimAmount,cap)~age+bm+car+power,Gamma(link="log"),data=s[s$train,])
+stopifnot(fitcap$converged)
+r$tail <- c(max(v$ClaimAmount),max(v$ClaimAmount)/sum(v$ClaimAmount),cap,
+    sum(pmin(v$ClaimAmount,cap))/sum(t$Exposure),
+    sum(predict(p,t,type="response")*predict(fitcap,t,type="response"))/sum(t$Exposure),
+    sum(v$age=="18–24" & v$ClaimAmount>cap))
+jsonlite::write_json(r,'results.json',auto_unbox=TRUE,pretty=TRUE,digits=12)
