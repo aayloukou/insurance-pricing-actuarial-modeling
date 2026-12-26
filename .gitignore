@@ -1,0 +1,4 @@
+*.rda
+.Rhistory
+.RData
+.Rproj.user/
